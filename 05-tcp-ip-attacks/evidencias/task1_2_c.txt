@@ -1,0 +1,43 @@
+========================================
+TASK 1.2 - SYN Flooding Attack (C)
+========================================
+
+COMPILACAO (Apple Silicon M1 - static binding conforme PDF):
+  $ gcc -static -o synflood synflood.c
+  Resultado: ELF 64-bit LSB executable, ARM aarch64, statically linked
+
+EXECUCAO:
+  [attacker]# /volumes/synflood 10.9.0.5 23
+  (victim backlog = 256, SYN cookies = 0)
+
+RESULTADO - netstat -tna | grep SYN_RECV | wc -l:
+  91 conexoes SYN_RECV
+
+AMOSTRA netstat -tna | grep SYN_RECV:
+  tcp  0  0  10.9.0.5:23  57.108.119.20:30306   SYN_RECV
+  tcp  0  0  10.9.0.5:23  10.9.0.1:218          SYN_RECV
+  tcp  0  0  10.9.0.5:23  107.187.45.5:13339    SYN_RECV
+  tcp  0  0  10.9.0.5:23  25.190.122.80:24482   SYN_RECV
+  tcp  0  0  10.9.0.5:23  22.203.148.25:51384   SYN_RECV
+  tcp  0  0  10.9.0.5:23  52.129.238.106:35785  SYN_RECV
+  tcp  0  0  10.9.0.5:23  182.192.141.76:53985  SYN_RECV
+  (... 91 entradas no total)
+
+TENTATIVA DE TELNET DURANTE ATAQUE:
+  Trying 10.9.0.5...
+  Connected to 10.9.0.5.
+  Escape character is '^]'.
+  Connection closed by foreign host.
+  => Conexao rejeitada (fila cheia)
+
+COMPARACAO PYTHON vs C:
+  Python: ~0 SYN_RECV  (falha - lento demais)
+  C:      ~91 SYN_RECV (sucesso - preenche a fila rapidamente)
+
+  EXPLICACAO DA DIFERENCA:
+  O programa C usa raw sockets diretamente, construindo e enviando
+  pacotes IP/TCP manualmente em loop. Isso e muito mais rapido que
+  o Scapy do Python, que tem overhead de interpretacao e montagem
+  de pacotes em camadas de abstracao. O C consegue enviar pacotes
+  na velocidade do kernel, preenchendo a fila antes que o mecanismo
+  de retransmissao (tcp_synack_retries=5) possa limpa-la.

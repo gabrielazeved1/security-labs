@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Binários compilados e artefatos
+*.o
+*.out
+*.zip
+**/codigo/*
+!**/codigo/*.c
+!**/codigo/*.py
+!**/codigo/*.php
+
+# Arquivos de trabalho
+*.docx
+~$*
+__pycache__/

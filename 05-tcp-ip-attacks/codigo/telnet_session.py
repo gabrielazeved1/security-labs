@@ -1,0 +1,16 @@
+import socket, time
+s = socket.socket()
+s.connect(('10.9.0.5', 23))
+s.settimeout(5)
+time.sleep(1)
+s.send(b'seed\r\n')
+time.sleep(1.5)
+s.send(b'dees\r\n')
+time.sleep(3)
+import os; os.system("touch /tmp/loggedin")
+time.sleep(2)
+s.send(b'id\r\n')
+time.sleep(10)
+try: s.recv(4096)
+except: pass
+s.close()

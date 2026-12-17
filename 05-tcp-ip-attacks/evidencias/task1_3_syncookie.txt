@@ -1,0 +1,29 @@
+========================================
+TASK 1.3 - SYN Cookie Countermeasure
+========================================
+
+HABILITANDO SYN COOKIE NO VICTIM:
+  [victim]# sysctl -w net.ipv4.tcp_syncookies=1
+  net.ipv4.tcp_syncookies = 1
+
+ATAQUE C RELANCADO (synflood 10.9.0.5 23):
+  SYN_RECV count COM SYN Cookie ativo: 56 entradas
+
+TENTATIVA DE TELNET DURANTE ATAQUE (SYN Cookie ON):
+  Trying 10.9.0.5...
+  Connected to 10.9.0.5.      <== CONECTOU com sucesso!
+  Escape character is '^]'.
+  (sessao encerrada por timeout de 6s, nao pelo servidor)
+
+COMPARACAO COM/SEM SYN Cookie:
+  SEM SYN Cookie: fila esgotada, conexoes legitimas rejeitadas
+  COM SYN Cookie: servidor ACEITA conexoes mesmo sob flood
+
+EXPLICACAO:
+  O SYN Cookie elimina o uso da fila de backlog para half-open
+  connections. Em vez de alocar um slot, o servidor codifica o
+  estado da conexao no numero de sequencia do SYN+ACK enviado
+  de volta. Quando o ACK final chega, o servidor decodifica o
+  cookie e completa o handshake. Como nao ha slot alocado para
+  conexoes falsas (IPs spoofados), a fila nao esgota e conexoes
+  legitimas continuam sendo aceitas.
